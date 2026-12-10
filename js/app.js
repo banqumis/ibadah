@@ -35,6 +35,7 @@ function homeView(){const d=S.d,j=d.jadwal,u=d.user,np=nextPrayer(),n=nowMin()/6
   <div class="tgl"><b>${esc(d.hari)}, ${esc(d.tanggal)}</b>${j?` · ${esc(hijri(j.tanggal_hijriyah))}`:''}</div>
   ${np?`<div class="nx"><div class="n">Salat berikutnya · ${np.l}</div><div class="t">${np.t}</div><div class="c" id="cd">${np.l} dalam ${hms(np.s)}</div></div>`:'<div class="card">Jadwal belum tersedia. Admin perlu menjalankan sinkronisasi.</div>'}
   <div class="pl">${row}</div>${j?`<div class="tgl">Imsak <b>${j.imsak}</b> · Terbit <b>${j.terbit}</b></div>`:''}
+  ${(d.hb||[]).length?'<div class="tgl" style="margin-top:14px"><b>Hari besar mendatang</b></div>'+d.hb.map(h=>`<div class="card"><div class="i"><b>${esc(h.nama)}</b><br><small>${esc(h.label)} · ${esc(h.tgl)}${h.est?' (perkiraan)':''}</small></div><span class="bd">${h.hari===0?'Hari ini':h.hari+' hari lagi'}</span></div>`).join(''):''}
   <div class="card"><div class="i"><b>Ibadah hari ini</b><br><small>${done} dari ${d.ibadah.length} selesai</small></div><button class="lk" onclick="go('ibadah')">Buka ›</button></div>`}
 function ibadahView(){return`<h2 style="margin:6px 0 14px">Ibadah Hari Ini</h2>`+S.d.ibadah.map((i,x)=>`<div class="card"><div class="i"><b>${esc(i.nama)}</b><br><span class="bd ${esc(i.kategori)}">${esc(i.kategori)}</span><br>
   <button class="lk" onclick="asbab(${x})">Lihat Asbab</button></div><button class="ck ${i.selesai?'on':''}" onclick="toggle(${x})" aria-label="Centang">✓</button></div>`).join('')}
