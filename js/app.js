@@ -35,7 +35,7 @@ function homeView(){const d=S.d,j=d.jadwal,u=d.user,np=nextPrayer(),n=nowMin()/6
   <div class="tgl"><b>${esc(d.hari)}, ${esc(d.tanggal)}</b>${j?` · ${esc(hijri(j.tanggal_hijriyah))}`:''}</div>
   ${np?`<div class="nx"><div class="n">Salat berikutnya · ${np.l}</div><div class="t">${np.t}</div><div class="c" id="cd">${np.l} dalam ${hms(np.s)}</div></div>`:'<div class="card">Jadwal belum tersedia. Admin perlu menjalankan sinkronisasi.</div>'}
   <div class="pl">${row}</div>${j?`<div class="tgl">Imsak <b>${j.imsak}</b> · Terbit <b>${j.terbit}</b></div>`:''}
-  ${(d.hb||[]).length?'<div class="tgl" style="margin-top:14px"><b>Hari besar mendatang</b></div>'+d.hb.map(h=>`<div class="card"><div class="i"><b>${esc(h.nama)}</b><br><small>${esc(h.label)} · ${esc(h.tgl)}${h.est?' (perkiraan)':''}</small></div><span class="bd">${h.hari===0?'Hari ini':h.hari+' hari lagi'}</span></div>`).join(''):''}
+  ${(d.hb||[]).length?'<div class="tgl" style="margin-top:14px"><b>Hari besar mendatang</b></div>'+d.hb.map((h,x)=>`<div class="card" style="cursor:pointer" onclick="hbInfo(${x})"><div class="i"><b>${esc(h.nama)}</b><br><small>${esc(h.label)} · ${esc(h.tgl)}${h.est?' (perkiraan)':''} · ketuk untuk detail</small></div><span class="bd">${h.hari===0?'Hari ini':h.hari+' hari lagi'}</span></div>`).join(''):''}
   <div class="card"><div class="i"><b>Ibadah hari ini</b><br><small>${done} dari ${d.ibadah.length} selesai</small></div><button class="lk" onclick="go('ibadah')">Buka ›</button></div>`}
 function ibadahView(){return`<h2 style="margin:6px 0 14px">Ibadah Hari Ini</h2>`+S.d.ibadah.map((i,x)=>`<div class="card"><div class="i"><b>${esc(i.nama)}</b><br><span class="bd ${esc(i.kategori)}">${esc(i.kategori)}</span><br>
   <button class="lk" onclick="asbab(${x})">Lihat Asbab</button></div><button class="ck ${i.selesai?'on':''}" onclick="toggle(${x})" aria-label="Centang">✓</button></div>`).join('')}
@@ -43,6 +43,11 @@ function toggle(x){const i=S.d.ibadah[x];i.selesai=!i.selesai;save(S.d);render()
   api('toggle',{id:i.id,selesai:i.selesai}).then(r=>{if(!r.success){i.selesai=!i.selesai;save(S.d);render();alert(r.message)}})}
 function asbab(x){const i=S.d.ibadah[x],h=document.createElement('div');h.className='sh';h.onclick=e=>e.target===h&&h.remove();
   h.innerHTML=`<div><h3>${esc(i.nama)}</h3><p class="ar">${esc(i.ayat||'')}</p><p>${esc(i.hadis||'')}</p><p class="tgl">Rujukan: ${esc(i.rujukan||'-')}</p></div>`;document.body.appendChild(h)}
+const HK={wajib:'Wajib',sunah:'Sunah',puasa:'Puasa sunah'};
+function hbInfo(x){const h=S.d.hb[x],e=document.createElement('div');e.className='sh';e.onclick=v=>v.target===e&&e.remove();
+  e.innerHTML=`<div><h3>${esc(h.nama)}</h3><p class="tgl">${esc(h.label)} · ${esc(h.tgl)}</p><p>${esc(h.catatan)}</p>
+  ${h.ibadah.length?'<b>Ibadah terkait</b>'+h.ibadah.map(i=>`<div style="margin:10px 0"><span class="bd ${esc(i.kat)}">${esc(HK[i.kat]||i.kat)}</span> <b>${esc(i.nama)}</b>${i.h?`<br><small>${esc(i.h)}</small>`:''}${i.r?`<br><small class="tgl">Rujukan: ${esc(i.r)}</small>`:''}</div>`).join(''):''}
+  <p class="tgl">Ringkasan umum; hukum rinci dapat berbeda antarmazhab. Konsultasikan dengan ulama atau ustaz.</p></div>`;document.body.appendChild(e)}
 function go(t){location.hash=t}
 addEventListener('hashchange',()=>{const t=location.hash.slice(1)||'home';if(t==='out'){logout();S.tab='home';return render()}S.tab=t;render()});
 function tick(){const el=$('#cd');if(!el)return;const np=nextPrayer();if(np)el.textContent=np.l+' dalam '+hms(np.s)}
