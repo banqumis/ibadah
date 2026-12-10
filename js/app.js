@@ -13,6 +13,8 @@ function nowMin(){const tz=S.d?.user?.tz||'Asia/Jakarta',p=new Intl.DateTimeForm
 function nextPrayer(){const j=S.d?.jadwal;if(!j)return null;const n=nowMin();
   for(const[k,l]of P5)if(mins(j[k])*60>n)return{k,l,t:j[k],s:mins(j[k])*60-n};
   return{k:'subuh',l:'Subuh',t:j.subuh,s:86400-n+mins(j.subuh)*60,besok:1}}
+const BH=['Muharram','Safar','Rabiul Awal','Rabiul Akhir','Jumadil Awal','Jumadil Akhir','Rajab','Syakban','Ramadhan','Syawal','Zulkaidah','Zulhijah'];
+function hijri(t){const[y,m,d]=String(t).split('-').map(Number);return BH[m-1]?d+' '+BH[m-1]+' '+y+' H':t}
 const hms=s=>[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');
 function save(d){S.d=d;LS.setItem('boot',JSON.stringify(d))}
 async function refresh(){const r=await api('boot');
@@ -30,7 +32,7 @@ function loginView(){const d=S.mode==='daftar';return`<div class="lg"><h1>Ibadah
 function homeView(){const d=S.d,j=d.jadwal,u=d.user,np=nextPrayer(),n=nowMin()/60|0,done=d.ibadah.filter(i=>i.selesai).length;
   const row=j?P5.map(([k,l,i])=>{const m=mins(j[k]),on=np&&np.k===k&&!np.besok;return`<div class="${on?'on':''} ${m*60<nowMin()?'pst':''}">${i}<b>${l}</b>${j[k]}</div>`}).join(''):'';
   return`<div class="hd"><div class="av">${esc(u.nama[0]||'?').toUpperCase()}</div><div><b>${esc(u.nama)}</b><small>📍 ${esc(u.kota)}</small></div></div>
-  <div class="tgl"><b>${esc(d.hari)}, ${esc(d.tanggal)}</b>${j?` · ${esc(j.tanggal_hijriyah)} H`:''}</div>
+  <div class="tgl"><b>${esc(d.hari)}, ${esc(d.tanggal)}</b>${j?` · ${esc(hijri(j.tanggal_hijriyah))}`:''}</div>
   ${np?`<div class="nx"><div class="n">Salat berikutnya · ${np.l}</div><div class="t">${np.t}</div><div class="c" id="cd">${np.l} dalam ${hms(np.s)}</div></div>`:'<div class="card">Jadwal belum tersedia. Admin perlu menjalankan sinkronisasi.</div>'}
   <div class="pl">${row}</div>${j?`<div class="tgl">Imsak <b>${j.imsak}</b> · Terbit <b>${j.terbit}</b></div>`:''}
   <div class="card"><div class="i"><b>Ibadah hari ini</b><br><small>${done} dari ${d.ibadah.length} selesai</small></div><button class="lk" onclick="go('ibadah')">Buka ›</button></div>`}
