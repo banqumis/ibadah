@@ -1,0 +1,1 @@
+const GAS_URL='https://script.google.com/macros/s/AKfycbyFQNXiFSd0YTesHhEohFapwR8pf3qv5NR7CpI6O6Hc0ielnQ2orclwd5Fs0ei02io/exec';
